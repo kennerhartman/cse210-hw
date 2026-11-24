@@ -4,12 +4,14 @@ class Program
 {
     static void Main(string[] args)
     {
-        Module module = new GridModule();
+        AsciiRuneModule module = new AsciiRuneModule();
+
+        Console.CursorVisible = false;
 
         while (true)
         {
             Console.Clear();
-            
+
             module.DisplayModule();
 
             if (module.IsSolved())
@@ -21,5 +23,7 @@ class Program
 
             module.HandleInput(info.Key);
         }
+
+        Console.CursorVisible = true;
     }
 }
