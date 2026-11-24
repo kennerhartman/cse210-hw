@@ -8,6 +8,8 @@ class Program
 
         while (true)
         {
+            Console.Clear();
+            
             module.DisplayModule();
 
             if (module.IsSolved())

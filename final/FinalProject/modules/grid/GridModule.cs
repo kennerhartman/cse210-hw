@@ -1,20 +1,19 @@
-using System.Runtime.CompilerServices;
-using System.Runtime.InteropServices.Swift;
-
 class GridModule : Module
 {
-    private char[][] _grid = [
-        ['.', '.', '#', '.', '.'],
-        ['.', '#', '.', '.', '#'],
-        ['.', '.', '#', '#', '.'],
-        ['#', '.', '.', '.', '.'],
-        ['.', '#', '#', '#', '.'],
-    ];
+    private char[][] _grid;
 
     private int _gridSize = 5;
 
-    private GridPosition _playerPosition = new GridPosition(0, 0);
-    private GridPosition _goalPosition = new GridPosition(4, 4);
+    private GridPosition _playerPosition;
+    private GridPosition _goalPosition;
+
+    public GridModule() {
+        Grid grid = GridLoader.GetRandomGrid();
+
+        this._grid = grid.GetGrid();
+        this._playerPosition = grid.GetStartPosition();
+        this._goalPosition = grid.GetEndPosition();
+    }
 
     public override void DisplayModule()
     {
