@@ -39,7 +39,7 @@ class GridModule : Module
         }
     }
 
-    public override void HandleInput(ConsoleKey key)
+    public override ModuleActionResult HandleInput(ConsoleKey key)
     {
         switch (key)
         {
@@ -57,7 +57,7 @@ class GridModule : Module
                 break;
         }
 
-        // TODO: RETURN A MODULE ACTION RESULT
+        return this.IsSolved() ? ModuleActionResult.SOLVED : ModuleActionResult.SOLVING;
     }
 
     public override bool IsSolved()

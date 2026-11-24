@@ -4,7 +4,7 @@ class Program
 {
     static void Main(string[] args)
     {
-        AsciiRuneModule module = new AsciiRuneModule();
+        FuseBoxModule module = new FuseBoxModule();
 
         Console.CursorVisible = false;
 
@@ -14,16 +14,28 @@ class Program
 
             module.DisplayModule();
 
-            if (module.IsSolved())
-            {
-                break;
-            }
+            // if (module.IsSolved())
+            // {
+            //     break;
+            // }
 
             ConsoleKeyInfo info = Console.ReadKey();
 
-            module.HandleInput(info.Key);
+            ModuleActionResult result = module.HandleInput(info.Key);
+
+            if (result == ModuleActionResult.SOLVED)
+            {
+                break;
+            }
         }
 
         Console.CursorVisible = true;
     }
+}
+
+enum ModuleActionResult
+{
+    SOLVING,
+    SOLVED,
+    STRIKE
 }

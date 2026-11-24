@@ -6,7 +6,7 @@ abstract class Module
 
     public abstract void DisplayModule();
 
-    public abstract void HandleInput(ConsoleKey key);
+    public abstract ModuleActionResult HandleInput(ConsoleKey key);
 
     public abstract bool IsSolved();
 }   

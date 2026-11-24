@@ -52,7 +52,7 @@ class AsciiRuneModule : Module
         }
     }
 
-    public override void HandleInput(ConsoleKey key)
+    public override ModuleActionResult HandleInput(ConsoleKey key)
     {
         if (key == ConsoleKey.Backspace)
         {
@@ -75,7 +75,7 @@ class AsciiRuneModule : Module
 
         if (slotIndex is null)
         {
-            return;
+            return ModuleActionResult.SOLVING;
         }
 
         char value = this._runeToSolve[slotIndex.Value];
@@ -91,9 +91,15 @@ class AsciiRuneModule : Module
                 Array.Fill(this._inputtedRunes, ' ');
                 this._insertPosition = 0;
 
-                // TODO: RETURN A MODULE ACTION RESULT
+                return ModuleActionResult.STRIKE;
+            } 
+            else
+            {
+                return ModuleActionResult.SOLVED;
             }
         }
+
+        return ModuleActionResult.SOLVING;
     }
 
     public override bool IsSolved()
