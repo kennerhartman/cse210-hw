@@ -1,18 +1,36 @@
 class FuseBoxModule : Module
 {
-    private readonly byte _initialBits = 0b0_0000; // TODO: change to be 8 bits
-    private byte _bits = 0b0_0000;
+    private readonly byte _initialBits = 0b0000_0000;
+    private byte _bits = 0b0000_0000;
 
-    private FuseType _fuseType = FuseType.FUSE_A; // TODO: randomize
+    private BombState _bombState;
+    private FuseType _fuseType;
 
     private int _selectPosition = 0;
 
-    public FuseBoxModule()
+    public FuseBoxModule(BombState bombState)
     {
+        this._bombState = bombState;
+
         Random random = new Random();
 
-        this._initialBits ^= (byte)random.Next(32);
+        this._initialBits ^= (byte)random.Next(256);
         this._bits = this._initialBits;
+
+        int fuseTypeIndex = random.Next(3);
+
+        switch (fuseTypeIndex)
+        {
+            case 0:
+                this._fuseType = FuseType.FUSE_A;
+                break;
+            case 1:
+                this._fuseType = FuseType.FUSE_B;
+                break;
+            case 2:
+                this._fuseType = FuseType.FUSE_C;
+                break;
+        }
 
         Console.WriteLine($"{this._bits:B8}");
     }
@@ -24,7 +42,7 @@ class FuseBoxModule : Module
 
     public override void DisplayModule()
     {
-        for (int i = 0; i < 5; ++i)
+        for (int i = 0; i < 8; ++i)
         {
             int bit = this.ReadBit(this._bits, i) ? 1 : 0;
 
@@ -63,7 +81,7 @@ class FuseBoxModule : Module
                 
                 break;
             case ConsoleKey.RightArrow:
-                if (this._selectPosition + 1 < 5)
+                if (this._selectPosition + 1 < 8)
                 {
                     this._selectPosition += 1;
                 }
@@ -104,24 +122,38 @@ class FuseBoxModule : Module
                     return this.NumberOfFlippedBits(this._bits) == 2 && this.ReadBit(this._bits, 0);
                 }
             case FuseType.FUSE_B:
-                // TODO: If there is at least one strike, wait until remaining seconds are even and make 
-                  // index 4 equal to 1 with an even number of 1s.
-                // ELSE: If index 0 is 1, make three 1s total with index 1 set to 0.                  
-                // OTHERWISE: Make two 1s total, with index 3 set to 1.
-                
-                break;
-            case FuseType.FUSE_C:
-                if (this.ReadBit(this._initialBits, 0) == this.ReadBit(this._initialBits, 4))
+                if (this._bombState.GetStrikes() >= 1)
                 {
-                    return this._bits == 0b0_0100;
-                } 
-                else if (this.ReadBit(this._initialBits, 1) && this.ReadBit(this._initialBits, 3))
+                    string time = this._bombState.DisplayTime();
+                    int colonIndex = time.LastIndexOf(':');
+                    string secondsPart = colonIndex >= 0 ? time[(colonIndex + 1)..].Trim() : time.Trim();
+
+                    bool isSecondsEven = int.TryParse(secondsPart, out int seconds) && seconds % 2 == 0;
+                    bool hasEvenOnesFlipped = this.NumberOfFlippedBits(this._bits) % 2 == 0;
+                    bool isIndexFourSet = this.ReadBit(this._bits, 4);
+
+                    return isSecondsEven && hasEvenOnesFlipped && isIndexFourSet;
+                }
+                else if (this.ReadBit(this._initialBits, 0))
                 {
-                    return this._bits == 0b1_0101;
-                } 
+                    return this.NumberOfFlippedBits(this._bits) == 3 && !this.ReadBit(this._bits, 1);
+                }
                 else
                 {
-                    return this._bits == 0b0_1010;
+                    return this.NumberOfFlippedBits(this._bits) == 2 && this.ReadBit(this._bits, 3);
+                }
+            case FuseType.FUSE_C:
+                if (this.ReadBit(this._initialBits, 0) == this.ReadBit(this._initialBits, 7))
+                {
+                    return this._bits == 0b0010_0100;
+                }
+                else if (this.ReadBit(this._initialBits, 2) && this.ReadBit(this._initialBits, 5))
+                {
+                    return this._bits == 0b1010_1010;
+                }
+                else
+                {
+                    return this._bits == 0b0101_0010;
                 }
         }
 
@@ -142,7 +174,7 @@ class FuseBoxModule : Module
     {
         int count = 0;
         
-        for (int i = 0; i < 5; ++i)
+        for (int i = 0; i < 8; ++i)
         {
             if (this.ReadBit(bits, i))
             {

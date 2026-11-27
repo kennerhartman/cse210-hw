@@ -175,7 +175,12 @@ class Bomb
                 break;
 
             case ConsoleKey.Enter:
-                this._selectedModule = this._bombState.GetModules()[this._selectionIndex];
+                Module module = this._bombState.GetModules()[this._selectionIndex];
+
+                if (!module.IsSolved())
+                {
+                    this._selectedModule = module;
+                }
                 
                 break;
         }

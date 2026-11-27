@@ -46,23 +46,25 @@ class GridModule : Module
 
     public override ModuleActionResult HandleInput(ConsoleKey key)
     {
+        ModuleActionResult result = ModuleActionResult.SOLVING;
+
         switch (key)
         {
             case ConsoleKey.UpArrow:
-                this.MoveVertical(-1);
+                result = this.MoveVertical(-1);
                 break;
             case ConsoleKey.DownArrow:
-                this.MoveVertical(1);
+                result = this.MoveVertical(1);
                 break;
             case ConsoleKey.LeftArrow:
-                this.MoveHorizontal(-1);
+                result = this.MoveHorizontal(-1);
                 break;
             case ConsoleKey.RightArrow:
-                this.MoveHorizontal(1);
+                result = this.MoveHorizontal(1);
                 break;
         }
 
-        return this.IsSolved() ? ModuleActionResult.SOLVED : ModuleActionResult.SOLVING;
+        return this.IsSolved() ? ModuleActionResult.SOLVED : result;
     }
 
     public override bool IsSolved()
@@ -70,7 +72,7 @@ class GridModule : Module
         return this._playerPosition.Equals(this._goalPosition);
     }
 
-    private void MoveHorizontal(int value)
+    private ModuleActionResult MoveHorizontal(int value)
     {
         int newValue = value += this._playerPosition.GetRow();
 
@@ -78,9 +80,15 @@ class GridModule : Module
         {
             this._playerPosition.SetRow(newValue);
         }
+        else
+        {
+            return ModuleActionResult.STRIKE; // hit invalid position!
+        }
+
+        return ModuleActionResult.SOLVING;
     }
 
-    private void MoveVertical(int value)
+    private ModuleActionResult MoveVertical(int value)
     {
         int newValue = value += this._playerPosition.GetColumn();
 
@@ -88,6 +96,12 @@ class GridModule : Module
         {
             this._playerPosition.SetColumn(newValue);
         }
+        else
+        {
+            return ModuleActionResult.STRIKE; // hit invalid position!
+        }
+
+        return ModuleActionResult.SOLVING;
     }
 
     private bool IsValidPosition(in char[][] grid, in int column, in int row)

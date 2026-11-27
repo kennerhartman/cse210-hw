@@ -22,7 +22,7 @@ class BombState
         );
 
         this._modules.Add(
-            new FuseBoxModule()
+            new FuseBoxModule(this)
         );
     }
 
