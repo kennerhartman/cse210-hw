@@ -48,6 +48,12 @@ class AsciiRuneModule : Module
 
             Console.ResetColor();
         }
+
+        if (Program.DEBUG)
+        {
+            Console.Write("\n\n");
+            Console.WriteLine(this.RuneOrdered());
+        }
     }
 
     public override string GetName()

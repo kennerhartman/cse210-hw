@@ -12,13 +12,18 @@ class Bomb
         this._bombState = bombState;
     }
 
+    public BombState GetState()
+    {
+        return this._bombState;
+    }
+
     public void ProcessUserInput()
     {
         while (Console.KeyAvailable)
         {
             ConsoleKey key = Console.ReadKey(intercept: true).Key;
 
-            if (this.GameOver())
+            if (this._bombState.IsGameOver())
             {
                 return;
             }
@@ -189,10 +194,5 @@ class Bomb
     private void LeaveModule()
     {
         this._selectedModule = null;
-    }
-
-    public bool GameOver()
-    {
-        return this._bombState.HasExploded() || this._bombState.AreAllModulesSolved();
     }
 }

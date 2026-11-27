@@ -36,7 +36,14 @@ class GridModule : Module
                 }
                 else
                 {
-                    Console.Write(this._grid[y][x]);
+                    if (Program.DEBUG)
+                    {
+                        Console.Write(this._grid[y][x]);
+                    } 
+                    else
+                    {
+                        Console.Write('.');
+                    }
                 }
             }
 

@@ -55,6 +55,12 @@ class FuseBoxModule : Module
 
             Console.ResetColor();
         }
+
+        if (Program.DEBUG)
+        {
+            Console.Write("\n\n");
+            Console.WriteLine(this._fuseType.ToString());
+        }
     }
 
     public override ModuleActionResult HandleInput(ConsoleKey key)

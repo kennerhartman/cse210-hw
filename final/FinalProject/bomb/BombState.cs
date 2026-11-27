@@ -2,6 +2,7 @@ class BombState
 {
     private int _strikes = 0;
     private int _maxStrikes = 3;
+    private Reason _gameOverReason = Reason.NONE;
 
     private DateTime _endTime;
 
@@ -11,19 +12,23 @@ class BombState
     {
         this._endTime = DateTime.Now.AddMinutes(3);
 
-        // TODO: CHANGE TO RANDOMLY POPULATE MODULES
+        Random random = new Random();
 
-        this._modules.Add(
-            new AsciiRuneModule()
-        );
+        int amountOfModules = random.Next(3, 6);
 
-        this._modules.Add(
-            new GridModule()
-        );
+        for (int i = 0; i < amountOfModules; ++i)
+        {
+            int moduleType = random.Next(3);
 
-        this._modules.Add(
-            new FuseBoxModule(this)
-        );
+            Module module = moduleType switch
+            {
+                0 => new AsciiRuneModule(),
+                1 => new GridModule(),
+                _ => new FuseBoxModule(this)
+            };
+
+            this._modules.Add(module);
+        }
     }
 
     public List<Module> GetModules()
@@ -53,6 +58,8 @@ class BombState
     public void IncrementStrike()
     {
         ++this._strikes;
+
+        this.RefreshGameOverReason();
     }
 
     public int GetMaxStrikes()
@@ -60,15 +67,18 @@ class BombState
         return this._maxStrikes;
     }
 
+    public Reason GetGameOverReason()
+    {
+        this.RefreshGameOverReason();
+
+        return this._gameOverReason;
+    }
+
     public bool AreAllModulesSolved()
     {
         foreach (Module module in this._modules)
         {
-            if (module.IsSolved())
-            {
-                continue;
-            }
-            else
+            if (!module.IsSolved())
             {
                 return false;
             }
@@ -77,13 +87,46 @@ class BombState
         return true;
     }
 
-    private bool IsTimeExceeded()
+    public bool IsTimeExceeded()
     {
         return this._endTime - DateTime.Now <= TimeSpan.Zero;
     }
 
     public bool HasExploded()
     {
-        return this.IsTimeExceeded() || this._strikes == this._maxStrikes;
+        return this.IsTimeExceeded() || this._strikes >= this._maxStrikes;
+    }
+
+    public bool IsGameOver()
+    {
+        return this.GetGameOverReason() != Reason.NONE;
+    }
+
+    private void RefreshGameOverReason()
+    {
+        if (this.AreAllModulesSolved())
+        {
+            this._gameOverReason = Reason.SOLVED;
+        }
+        else if (this.IsTimeExceeded())
+        {
+            this._gameOverReason = Reason.TIME;
+        }
+        else if (this._strikes >= this._maxStrikes)
+        {
+            this._gameOverReason = Reason.STRIKES;
+        }
+        else
+        {
+            this._gameOverReason = Reason.NONE;
+        }
+    }
+
+    public enum Reason
+    {
+        NONE,
+        SOLVED,
+        TIME,
+        STRIKES
     }
 }

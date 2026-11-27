@@ -1,24 +1,22 @@
 class Program
 {
+    public static readonly bool DEBUG = false;
+
     static void Main(string[] args)
     {
-        BombState state = new BombState();
-        Bomb bomb = new Bomb(state);
-
-        Console.CursorVisible = false;
-        Console.Clear(); 
+        StartMenu menu = new StartMenu();
 
         while (true)
         {
-            bomb.ProcessUserInput();
+            bool shouldExit = menu.DisplayMenu();
 
-            if (bomb.GameOver())
-            {
+            if (shouldExit)
+            {                
                 break;
             }
         }
 
-        Console.CursorVisible = true;
+        Console.Clear();
     }
 }
 
