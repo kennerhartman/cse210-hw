@@ -1,29 +1,18 @@
-using System;
-
 class Program
 {
     static void Main(string[] args)
     {
-        FuseBoxModule module = new FuseBoxModule();
+        BombState state = new BombState();
+        Bomb bomb = new Bomb(state);
 
         Console.CursorVisible = false;
+        Console.Clear(); 
 
         while (true)
         {
-            Console.Clear();
+            bomb.ProcessUserInput();
 
-            module.DisplayModule();
-
-            // if (module.IsSolved())
-            // {
-            //     break;
-            // }
-
-            ConsoleKeyInfo info = Console.ReadKey();
-
-            ModuleActionResult result = module.HandleInput(info.Key);
-
-            if (result == ModuleActionResult.SOLVED)
+            if (bomb.GameOver())
             {
                 break;
             }

@@ -15,6 +15,11 @@ class GridModule : Module
         this._goalPosition = grid.GetEndPosition();
     }
 
+    public override string GetName()
+    {
+        return "Grid Module";
+    }
+
     public override void DisplayModule()
     {
         for (int y = 0; y < this._grid.Length; y++)

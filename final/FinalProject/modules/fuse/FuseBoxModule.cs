@@ -3,9 +3,9 @@ class FuseBoxModule : Module
     private readonly byte _initialBits = 0b0_0000; // TODO: change to be 8 bits
     private byte _bits = 0b0_0000;
 
-    private FuseType _fuseType = FuseType.FUSE_A;
+    private FuseType _fuseType = FuseType.FUSE_A; // TODO: randomize
 
-    int _selectPosition = 0;
+    private int _selectPosition = 0;
 
     public FuseBoxModule()
     {
@@ -15,6 +15,11 @@ class FuseBoxModule : Module
         this._bits = this._initialBits;
 
         Console.WriteLine($"{this._bits:B8}");
+    }
+
+    public override string GetName()
+    {
+        return "Fuse Box Module";
     }
 
     public override void DisplayModule()

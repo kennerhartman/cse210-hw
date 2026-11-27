@@ -4,6 +4,8 @@ abstract class Module
     {
     }
 
+    public abstract string GetName();
+
     public abstract void DisplayModule();
 
     public abstract ModuleActionResult HandleInput(ConsoleKey key);

@@ -1,9 +1,7 @@
-using System.Collections;
-
 class AsciiRuneModule : Module
 {
-    private int _columnIndex;
-    private char[][] _columns =
+    private int _runeIndex;
+    private char[][] _runes =
     [
         ['@', '%', '!', '^', '&'],
         ['#', '*', '(', '$', ')'],
@@ -20,9 +18,9 @@ class AsciiRuneModule : Module
     {
         Random random = new Random();
 
-        this._columnIndex = random.Next(this._columns.Length);
+        this._runeIndex = random.Next(this._runes.Length);
 
-        char[] runes = this._columns[this._columnIndex]
+        char[] runes = this._runes[this._runeIndex]
             .OrderBy(_ => random.Next())
             .Take(4)
             .ToArray();
@@ -50,6 +48,11 @@ class AsciiRuneModule : Module
 
             Console.ResetColor();
         }
+    }
+
+    public override string GetName()
+    {
+        return "Ascii Rune Module";
     }
 
     public override ModuleActionResult HandleInput(ConsoleKey key)
@@ -109,7 +112,7 @@ class AsciiRuneModule : Module
 
     public char[] RuneOrdered() {
         char[] values = this._runeToSolve.ToArray();
-        char[] column = this._columns[this._columnIndex];
+        char[] column = this._runes[this._runeIndex];
         
         SortedDictionary<int, char> orderedValues = new SortedDictionary<int, char>();
 
