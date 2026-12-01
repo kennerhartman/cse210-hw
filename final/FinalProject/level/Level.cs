@@ -1,0 +1,78 @@
+#nullable enable
+
+using System.Transactions;
+
+class Level
+{
+    private string _name;
+    private bool _solved = false;
+    private string? _previousLevel = null;
+    private int _modules;
+    private int _maxStrikes;
+    private int _minutes;
+    private int _seconds;
+
+    public Level(
+        string name, 
+        bool solved,
+        string? previousLevel,
+        int modules, 
+        int maxStrikes, 
+        int minutes, 
+        int seconds
+    )
+    {
+        this._name = name;
+        this._solved = solved;
+        this._previousLevel = previousLevel;
+        this._modules = modules;
+        this._maxStrikes = maxStrikes;
+        this._minutes = minutes;
+        this._seconds = seconds;
+    }
+
+    public string GetName()
+    {
+        return this._name;
+    }
+
+    public bool IsSolved()
+    {
+        return this._solved;
+    }
+
+    public string GetFileName()
+    {
+        this._name = this._name.Replace(".", "_");
+
+        return $"level_{this._name}.json";
+    }
+
+    public Level? GetPreviousLevel()
+    {
+        return LevelLoader.GetLevels().FirstOrDefault((level) =>
+        {
+            if (this._previousLevel != null)
+            {
+                return this._previousLevel == level._name;
+            }
+
+            return false;
+        });
+    }
+
+    public int GetNumberOfModules()
+    {
+        return this._modules;
+    }
+
+    public int GetMaxStrikes()
+    {
+        return this._maxStrikes;
+    }
+
+    public int GetTimeInSeconds()
+    {
+        return (this._minutes * 60) + this._seconds;
+    }
+}

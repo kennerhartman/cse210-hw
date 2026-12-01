@@ -1,3 +1,5 @@
+#nullable enable
+
 class LevelSelectMenu : Menu
 {    
     public override Menu.Type GetMenuType()
@@ -16,13 +18,29 @@ class LevelSelectMenu : Menu
 
         foreach (Level level in LevelLoader.GetLevels())
         {
+            bool isSelectable = false;
+
+            Level? previousLevel = level.GetPreviousLevel();
+
+            if (previousLevel == null)
+            {
+                isSelectable = true;
+            } 
+            else
+            {
+                isSelectable = previousLevel.IsSolved();    
+            }
+            
             entries.Add(
-                new Entry(level.GetName(), () =>
+                new Entry(
+                    level.GetName(), 
+                    () =>
                     {
                         this.StartGame(level);
                         
                         return Menu.Type.START_MENU;
-                    }
+                    },
+                    isSelectable
                 )
             );
         }
@@ -36,8 +54,7 @@ class LevelSelectMenu : Menu
 
     private void StartGame(Level level)
     {
-        BombState state = new BombState();
-        Bomb bomb = new Bomb(state);
+        Bomb bomb = new Bomb(level);
 
         Console.Clear(); 
 
@@ -48,6 +65,13 @@ class LevelSelectMenu : Menu
             if (bomb.GetState().IsGameOver())
             {
                 Console.Clear();
+
+                BombState.Reason reason = bomb.GetState().GetGameOverReason();
+
+                if (reason == BombState.Reason.SOLVED)
+                {
+                    LevelLoader.MarkLevelSolved(level);
+                }
 
                 this.PrintGameOverReason(bomb.GetState().GetGameOverReason());
 

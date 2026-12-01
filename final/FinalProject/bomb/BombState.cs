@@ -1,5 +1,7 @@
 class BombState
 {
+    private readonly Level _level;
+    
     private int _strikes = 0;
     private int _maxStrikes = 3;
     private Reason _gameOverReason = Reason.NONE;
@@ -8,17 +10,18 @@ class BombState
 
     private List<Module> _modules = new List<Module>();
 
-    public BombState()
+    public BombState(Level level)
     {
-        this._endTime = DateTime.Now.AddMinutes(3);
+        this._level = level;
 
-        Random random = new Random();
+        this._endTime = DateTime.Now.AddSeconds(level.GetTimeInSeconds());
+        this._maxStrikes = level.GetMaxStrikes();
 
-        int amountOfModules = random.Next(3, 6);
+        int amountOfModules = level.GetNumberOfModules();
 
         for (int i = 0; i < amountOfModules; ++i)
         {
-            int moduleType = random.Next(3);
+            int moduleType = Random.Shared.Next(3);
 
             Module module = moduleType switch
             {
@@ -102,8 +105,21 @@ class BombState
         return this.GetGameOverReason() != Reason.NONE;
     }
 
+    public void DebugGameOver(BombState.Reason reason)
+    {
+        if (Program.DEBUG)
+        {
+            this._gameOverReason = Reason.SOLVED;
+        }
+    }
+
     private void RefreshGameOverReason()
     {
+        if (Program.DEBUG)
+        {
+            return;
+        }
+
         if (this.AreAllModulesSolved())
         {
             this._gameOverReason = Reason.SOLVED;

@@ -24,14 +24,23 @@ abstract class Menu
 
         for (int i = 0; i < this._entries.Count(); i++)
         {
-            if (i == this._selectionIndex)
+            if (!this._entries[i].IsSelectable())
             {
-                Console.ForegroundColor = ConsoleColor.Blue;
+                Console.ForegroundColor = ConsoleColor.DarkGray;
+            }
+            else if (i == this._selectionIndex)
+            {
+                if (this._entries[i].IsSelectable())
+                {
+                    Console.ForegroundColor = ConsoleColor.Blue;
+                }
 
                 Console.Write("> ");
             }
 
-            Console.WriteLine(this._entries[i].GetDisplayText());
+            Console.WriteLine(
+                this._entries[i].IsSelectable() ? this._entries[i].GetDisplayText() : $"{this._entries[i].GetDisplayText()} (Locked)"
+            );
 
             Console.ResetColor();
         }
@@ -50,7 +59,23 @@ abstract class Menu
             case ConsoleKey.UpArrow:
                 if (this._selectionIndex - 1 > -1)
                 {
-                    this._selectionIndex -= 1;
+                    int index = this._selectionIndex - 1;
+                    
+                    while (index > -1)
+                    {
+                        Entry entry = this._entries[index];
+
+                        if (!entry.IsSelectable())
+                        {
+                            --index;
+                        }
+                        else
+                        {
+                            break;
+                        }
+                    }
+
+                    this._selectionIndex = index;
                 }
 
                 break;
@@ -58,7 +83,23 @@ abstract class Menu
             case ConsoleKey.DownArrow:
                 if (this._selectionIndex + 1 < entryCount)
                 {
-                    this._selectionIndex += 1;
+                    int index = this._selectionIndex + 1;
+                    
+                    while (index > -1)
+                    {
+                        Entry entry = this._entries[index];
+
+                        if (!entry.IsSelectable())
+                        {
+                            ++index;
+                        }
+                        else
+                        {
+                            break;
+                        }
+                    }
+
+                    this._selectionIndex = index;
                 }
 
                 break;
@@ -74,11 +115,17 @@ abstract class Menu
     {
         private string _name;
         private Func<Menu.Type> _action;
+        private bool _isSelectable;
 
-        public Entry(string name, Func<Menu.Type> action)
+        public Entry(string name, Func<Menu.Type> action, bool isSelectable)
         {
             this._name = name;
             this._action = action;
+            this._isSelectable = isSelectable;
+        }
+        
+        public Entry(string name, Func<Menu.Type> action) : this(name, action, true)
+        {
         }
         
         public string GetDisplayText()
@@ -89,6 +136,11 @@ abstract class Menu
         public Menu.Type RunAction()
         {
             return this._action.Invoke();
+        }
+
+        public bool IsSelectable()
+        {
+            return this._isSelectable;
         }
     }
 

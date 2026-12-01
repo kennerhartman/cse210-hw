@@ -1,5 +1,7 @@
 {
     "name": "1.3",
+    "solved": false,
+    "previous_level": "1.2",
     "time": {
         "minutes": 2
     },

@@ -7,9 +7,9 @@ class Bomb
     private bool _needsRedraw = true;
     private Module _lastRenderedModule;
 
-    public Bomb(BombState bombState)
+    public Bomb(Level level)
     {
-        this._bombState = bombState;
+        this._bombState = new BombState(level);
     }
 
     public BombState GetState()
@@ -22,6 +22,16 @@ class Bomb
         while (Console.KeyAvailable)
         {
             ConsoleKey key = Console.ReadKey(intercept: true).Key;
+
+            if (Program.DEBUG)
+            {
+                if (key == ConsoleKey.Backspace)
+                {
+                    this._bombState.DebugGameOver(BombState.Reason.SOLVED);
+
+                    return;
+                }
+            }
 
             if (this._bombState.IsGameOver())
             {
