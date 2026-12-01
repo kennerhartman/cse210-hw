@@ -4,21 +4,46 @@ class Program
 
     static void Main(string[] args)
     {
-        // StartMenu menu = new StartMenu();
+        Console.CursorVisible = false;
 
-        // while (true)
-        // {
-        //     bool shouldExit = menu.DisplayMenu();
+        Menu menu = new StartMenu();
 
-        //     if (shouldExit)
-        //     {                
-        //         break;
-        //     }
-        // }
+        bool loop = true;
 
-        // Console.Clear();
+        while (loop)
+        {
+            Menu.Type newType = menu.DisplayMenu();
 
-        LevelLoader.Load();
+            if (newType != menu.GetMenuType() || newType == Menu.Type.QUIT)
+            {
+                switch (newType)
+                {
+                    case Menu.Type.START_MENU:
+                        menu = new StartMenu();
+                        break;
+
+                    case Menu.Type.LEVEL_SELECTOR:
+                        menu = new LevelSelectMenu();
+                        break;
+
+                    case Menu.Type.QUIT:
+                        Console.Clear();
+                        
+                        Console.Write("Are you sure you want to quit? (y/n): ");
+                        string answer = Console.ReadLine();
+
+                        if (answer.ToLower() == "y")
+                        {
+                            loop = false;
+                        }
+
+                        break;
+                }   
+            }
+        }
+
+        Console.CursorVisible = true;
+        Console.Clear();
     }
 }
 

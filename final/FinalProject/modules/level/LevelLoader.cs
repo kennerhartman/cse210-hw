@@ -34,4 +34,9 @@ class LevelLoader
             _levels.Add(new Level(name, modules, maxStrikes, minutes, seconds));
         }
     }
+
+    public static List<Level> GetLevels()
+    {
+        return _levels;
+    }
 }

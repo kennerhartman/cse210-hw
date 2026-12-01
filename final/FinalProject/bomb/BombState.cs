@@ -125,6 +125,7 @@ class BombState
     public enum Reason
     {
         NONE,
+        EXIT,
         SOLVED,
         TIME,
         STRIKES
