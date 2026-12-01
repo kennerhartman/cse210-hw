@@ -1,6 +1,6 @@
 class Program
 {
-    public static readonly bool DEBUG = false;
+    public static readonly bool DEBUG = true;
 
     static void Main(string[] args)
     {

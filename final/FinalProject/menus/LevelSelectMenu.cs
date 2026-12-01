@@ -163,18 +163,23 @@ class LevelSelectMenu : Menu
         switch (reason)
         {
             case BombState.Reason.SOLVED: 
+                SoundManager.PlayGameWinSound();
                 Console.WriteLine("Game over! You solved all modules!");
                 
                 break;
             case BombState.Reason.TIME: 
+                SoundManager.PlayExplosionSound();
                 Console.WriteLine("Game over! You ran out of time!");
                 
                 break;
             case BombState.Reason.STRIKES: 
+                SoundManager.PlayExplosionSound();
+                SoundManager.PlayGameOverSound();
                 Console.WriteLine("Game over! You got too many strikes!");
                 
                 break;
             case BombState.Reason.TICKING_MODULE_EXPLODED:
+                SoundManager.PlayExplosionSound();
                 Console.WriteLine("Game over! You did not keep up on the ticking module(s)!");
                 
                 break;
