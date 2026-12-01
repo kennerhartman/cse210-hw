@@ -4,19 +4,21 @@ class Program
 
     static void Main(string[] args)
     {
-        StartMenu menu = new StartMenu();
+        // StartMenu menu = new StartMenu();
 
-        while (true)
-        {
-            bool shouldExit = menu.DisplayMenu();
+        // while (true)
+        // {
+        //     bool shouldExit = menu.DisplayMenu();
 
-            if (shouldExit)
-            {                
-                break;
-            }
-        }
+        //     if (shouldExit)
+        //     {                
+        //         break;
+        //     }
+        // }
 
-        Console.Clear();
+        // Console.Clear();
+
+        LevelLoader.Load();
     }
 }
 

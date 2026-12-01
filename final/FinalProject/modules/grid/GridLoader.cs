@@ -3,7 +3,7 @@ using System.Text.Json;
 class GridLoader
 {
     private static List<Grid> _grids = new List<Grid>();
-    private static string _filePath = "grids.json";
+    private static string _filePath = "data/grids.json";
 
     public static void Load()
     {

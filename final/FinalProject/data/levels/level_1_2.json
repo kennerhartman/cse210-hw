@@ -1,0 +1,8 @@
+{
+    "name": "1.2",
+    "time": {
+        "minutes": 2
+    },
+    "max_strikes": 3,
+    "modules": 2
+}
