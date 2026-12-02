@@ -166,7 +166,7 @@ abstract class Menu
 
         public bool IsSelectable()
         {
-            return this._isSelectable;
+            return Program.DEBUG || this._isSelectable;
         }
     }
 

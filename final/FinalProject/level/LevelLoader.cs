@@ -23,8 +23,19 @@ class LevelLoader
             bool solved = root.GetProperty("solved").GetBoolean();
             string previousLevel = root.GetProperty("previous_level").GetString();
             int maxStrikes = root.GetProperty("max_strikes").GetInt32();
-            int modules = root.GetProperty("modules").GetInt32();
+            
+            JsonElement modulesRoot = root.GetProperty("modules");
+            int amountOfModules = modulesRoot.GetProperty("amount").GetInt32();
 
+            List<Module.Type> moduleTypes = new List<Module.Type>();
+            
+            foreach (JsonElement e in modulesRoot.GetProperty("types").EnumerateArray())
+            {
+                Module.Type moduleType = Enum.Parse<Module.Type>(e.GetString().ToUpper());
+
+                moduleTypes.Add(moduleType);
+            }
+            
             JsonElement time = root.GetProperty("time");
             int minutes = time.GetProperty("minutes").GetInt32();
             int seconds = 0;
@@ -39,7 +50,8 @@ class LevelLoader
                     name, 
                     solved,
                     previousLevel,
-                    modules, 
+                    amountOfModules, 
+                    moduleTypes,
                     maxStrikes, 
                     minutes, 
                     seconds

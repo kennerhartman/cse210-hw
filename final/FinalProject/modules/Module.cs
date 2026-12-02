@@ -19,4 +19,12 @@ abstract class Module
         SOLVED,
         STRIKE
     }
+
+    public enum Type
+    {
+        GRID,
+        ASCII_RUNE,
+        FUSE_BOX,
+        POWER
+    }
 }   

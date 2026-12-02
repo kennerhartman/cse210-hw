@@ -17,11 +17,40 @@ class BombState
         this._endTime = DateTime.Now.AddSeconds(level.GetTimeInSeconds());
         this._maxStrikes = level.GetMaxStrikes();
 
-        int amountOfModules = level.GetNumberOfModules();
+        this._modules = this.GenerateModules(level);
+    }
 
-        for (int i = 0; i < amountOfModules; ++i)
+    private List<Module> GenerateModules(Level level)
+    {
+        List<Module> modules = new List<Module>();
+        
+        foreach (Module.Type type in level.GetModuleTypes())
+        {
+            Module module = type switch
+            {
+                Module.Type.GRID => new GridModule(),
+                Module.Type.ASCII_RUNE => new AsciiRuneModule(),
+                Module.Type.FUSE_BOX => new FuseBoxModule(this),
+                Module.Type.POWER => new PowerModule(),
+                _ => throw new ArgumentOutOfRangeException(nameof(type), type, "Unknown module type")
+            };
+
+            modules.Add(module);
+        }
+        
+        int remainingModules = level.GetNumberOfModules() - level.GetModuleTypes().Count;
+
+        for (int i = 0; i < remainingModules; ++i)
         {
             int moduleType = Random.Shared.Next(3);
+            
+            int j = 0;
+            while (j < 10)
+            {
+                moduleType = Random.Shared.Next(3);
+                
+                ++j;
+            }
 
             Module module = moduleType switch
             {
@@ -30,8 +59,10 @@ class BombState
                 _ => new FuseBoxModule(this)
             };
 
-            this._modules.Add(module);
+            modules.Add(module);
         }
+
+        return modules;
     }
 
     public List<Module> GetModules()
@@ -81,6 +112,11 @@ class BombState
     {
         foreach (Module module in this._modules)
         {
+            if (module is TickingModule)
+            {
+                continue;
+            }
+            
             if (!module.IsSolved())
             {
                 return false;
@@ -126,7 +162,10 @@ class BombState
         }
         else
         {
-            this._gameOverReason = Reason.NONE;
+            if (!Program.DEBUG)
+            {
+                this._gameOverReason = Reason.NONE;
+            }            
         }
     }
 

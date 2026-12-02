@@ -1,13 +1,12 @@
 #nullable enable
 
-using System.Transactions;
-
 class Level
 {
     private string _name;
     private bool _solved = false;
     private string? _previousLevel = null;
-    private int _modules;
+    private List<Module.Type> _moduleTypes;
+    private int _numberOfModules;
     private int _maxStrikes;
     private int _minutes;
     private int _seconds;
@@ -16,7 +15,8 @@ class Level
         string name, 
         bool solved,
         string? previousLevel,
-        int modules, 
+        int numberOfModules, 
+        List<Module.Type> moduleTypes,
         int maxStrikes, 
         int minutes, 
         int seconds
@@ -25,7 +25,8 @@ class Level
         this._name = name;
         this._solved = solved;
         this._previousLevel = previousLevel;
-        this._modules = modules;
+        this._numberOfModules = numberOfModules;
+        this._moduleTypes = moduleTypes;
         this._maxStrikes = maxStrikes;
         this._minutes = minutes;
         this._seconds = seconds;
@@ -75,7 +76,12 @@ class Level
 
     public int GetNumberOfModules()
     {
-        return this._modules;
+        return this._numberOfModules;
+    }
+
+    public List<Module.Type> GetModuleTypes()
+    {
+        return this._moduleTypes;
     }
 
     public int GetMaxStrikes()

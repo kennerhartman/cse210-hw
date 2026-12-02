@@ -6,5 +6,12 @@
         "minutes": 2
     },
     "max_strikes": 3,
-    "modules": 3
+    "modules": {
+        "amount": 3,
+        "types": [
+            "grid",
+            "ascii_rune",
+            "fuse_box"
+        ]
+    }
 }

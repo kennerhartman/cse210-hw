@@ -53,7 +53,7 @@ class Bomb
 
             if (Program.DEBUG)
             {
-                if (key == ConsoleKey.Backspace)
+                if (key == ConsoleKey.F2)
                 {
                     this._bombState.ForceGameOver(BombState.Reason.SOLVED);
 
