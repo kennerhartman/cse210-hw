@@ -89,6 +89,7 @@ class Bomb
                         break;
 
                     case Module.ActionResult.STRIKE:
+                        SoundManager.PlayHurtSound();
                         this._bombState.IncrementStrike();
 
                         break;

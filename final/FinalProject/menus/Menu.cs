@@ -74,20 +74,24 @@ abstract class Menu
         switch (key)
         {
             case ConsoleKey.UpArrow:
-                for (int index = this._selectionIndex - 1; index >= 0; --index)
-                {
-                    if (this._entries[index].IsSelectable())
-                    {
-                        this._selectionIndex = index;
+                int newUpIndex = this.GetNextAvailableEntryIndex(-1);
 
-                        break;
-                    }
+                if (newUpIndex != this._selectionIndex)
+                {
+                    SoundManager.PlayMoveSound();
+                    this._selectionIndex = newUpIndex;
                 }
 
                 break;
 
             case ConsoleKey.DownArrow:
-                this._selectionIndex = this.GetNextAvailableEntryIndex(1);
+                int newDownIndex = this.GetNextAvailableEntryIndex(1);
+
+                if (newDownIndex != this._selectionIndex)
+                {
+                    SoundManager.PlayMoveSound();
+                    this._selectionIndex = newDownIndex;
+                }
 
                 break;
 
@@ -109,7 +113,7 @@ abstract class Menu
 
         int i = this._selectionIndex + value;
         
-        while (i < entryCount)
+        while (i < entryCount && i >= 0)
         {
             if (this._entries[i].IsSelectable())
             {

@@ -6,7 +6,11 @@ class LevelSelectMenu : Menu
 
     protected override void DisplayHeader()
     {
-        Console.WriteLine($"Page {this._pageIndex + 1}/{this.GetPageCount()}\n");
+        string prefix = this._pageIndex > 0 ? "[<] " : "";
+        string postfix = this._pageIndex < this.GetPageCount() - 1 ? " [>]" : "";
+
+
+        Console.WriteLine($"{prefix}Page {this._pageIndex + 1}/{this.GetPageCount()}{postfix}\n");
     }
 
     public override List<Entry> BuildEntries()
@@ -77,7 +81,7 @@ class LevelSelectMenu : Menu
 
             case ConsoleKey.RightArrow:
                 if (this._pageIndex + 1 < pageCount)
-                {
+                {                    
                     this._pageIndex += 1;
                     rebuildEntries = true;
                 }
@@ -163,18 +167,23 @@ class LevelSelectMenu : Menu
         switch (reason)
         {
             case BombState.Reason.SOLVED: 
+                SoundManager.PlayGameWinSound();
                 Console.WriteLine("Game over! You solved all modules!");
                 
                 break;
             case BombState.Reason.TIME: 
+                SoundManager.PlayExplosionSound();
                 Console.WriteLine("Game over! You ran out of time!");
                 
                 break;
             case BombState.Reason.STRIKES: 
+                SoundManager.PlayExplosionSound();
+                SoundManager.PlayGameOverSound();
                 Console.WriteLine("Game over! You got too many strikes!");
                 
                 break;
             case BombState.Reason.TICKING_MODULE_EXPLODED:
+                SoundManager.PlayExplosionSound();
                 Console.WriteLine("Game over! You did not keep up on the ticking module(s)!");
                 
                 break;
