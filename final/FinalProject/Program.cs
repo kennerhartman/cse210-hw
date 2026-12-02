@@ -46,10 +46,3 @@ class Program
         Console.Clear();
     }
 }
-
-enum ModuleActionResult
-{
-    SOLVING,
-    SOLVED,
-    STRIKE
-}

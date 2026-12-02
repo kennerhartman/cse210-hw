@@ -55,32 +55,41 @@ class LevelSelectMenu : Menu
     private void StartGame(Level level)
     {
         Bomb bomb = new Bomb(level);
+        Console.Clear();
+        bomb.DisplayMenu();
 
-        Console.Clear(); 
+        var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+        long nextTick = 100;
 
-        while (true)
+        while (!bomb.GetState().IsGameOver())
         {
             bomb.ProcessUserInput();
 
-            if (bomb.GetState().IsGameOver())
+            if (stopwatch.ElapsedMilliseconds >= nextTick)
             {
-                Console.Clear();
-
-                BombState.Reason reason = bomb.GetState().GetGameOverReason();
-
-                if (reason == BombState.Reason.SOLVED)
-                {
-                    LevelLoader.MarkLevelSolved(level);
-                }
-
-                this.PrintGameOverReason(bomb.GetState().GetGameOverReason());
-
-                while (Console.ReadKey(intercept: true).Key != ConsoleKey.Enter)
-                {
-                }
-
-                break;
+                nextTick += 100;
+                bomb.Tick();
+                bomb.DisplayMenu();
             }
+            else
+            {
+                Thread.Sleep(5);
+            }
+        }
+
+        Console.Clear();
+
+        BombState.Reason reason = bomb.GetState().GetGameOverReason();
+
+        if (reason == BombState.Reason.SOLVED)
+        {
+            LevelLoader.MarkLevelSolved(level);
+        }
+
+        this.PrintGameOverReason(reason);
+
+        while (Console.ReadKey(intercept: true).Key != ConsoleKey.Enter)
+        {
         }
     }
 
@@ -98,6 +107,10 @@ class LevelSelectMenu : Menu
                 break;
             case BombState.Reason.STRIKES: 
                 Console.WriteLine("Game over! You got too many strikes!");
+                
+                break;
+            case BombState.Reason.TICKING_MODULE_EXPLODED:
+                Console.WriteLine("Game over! You did not keep up on the ticking module(s)!");
                 
                 break;
         }

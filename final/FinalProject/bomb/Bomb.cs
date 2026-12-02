@@ -12,6 +12,34 @@ class Bomb
         this._bombState = new BombState(level);
     }
 
+    public void Tick()
+    {
+        if (this._bombState.IsGameOver())
+        {
+            return;
+        }
+
+        foreach (Module module in this._bombState.GetModules())
+        {
+            if (module is TickingModule tickingModule && !tickingModule.IsSolved())
+            {
+                tickingModule.Tick();
+
+                if (tickingModule.HasExploded())
+                {
+                    this._bombState.ForceGameOver(BombState.Reason.TICKING_MODULE_EXPLODED); 
+
+                    return;
+                }
+
+                if (this._selectedModule == tickingModule || tickingModule.IsSolved())
+                {
+                    this._needsRedraw = true;
+                }
+            }
+        }
+    }
+
     public BombState GetState()
     {
         return this._bombState;
@@ -27,7 +55,7 @@ class Bomb
             {
                 if (key == ConsoleKey.Backspace)
                 {
-                    this._bombState.DebugGameOver(BombState.Reason.SOLVED);
+                    this._bombState.ForceGameOver(BombState.Reason.SOLVED);
 
                     return;
                 }
@@ -50,17 +78,17 @@ class Bomb
             }
             else
             {
-                ModuleActionResult result = this._selectedModule.HandleInput(key);
+                Module.ActionResult result = this._selectedModule.HandleInput(key);
                 this._needsRedraw = true;
 
                 switch (result)
                 {
-                    case ModuleActionResult.SOLVED:
+                    case Module.ActionResult.SOLVED:
                         this.LeaveModule();
 
                         break;
 
-                    case ModuleActionResult.STRIKE:
+                    case Module.ActionResult.STRIKE:
                         this._bombState.IncrementStrike();
 
                         break;

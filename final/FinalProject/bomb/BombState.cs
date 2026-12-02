@@ -105,12 +105,9 @@ class BombState
         return this.GetGameOverReason() != Reason.NONE;
     }
 
-    public void DebugGameOver(BombState.Reason reason)
+    public void ForceGameOver(BombState.Reason reason)
     {
-        if (Program.DEBUG)
-        {
-            this._gameOverReason = Reason.SOLVED;
-        }
+        this._gameOverReason = reason;
     }
 
     private void RefreshGameOverReason()
@@ -141,7 +138,7 @@ class BombState
     public enum Reason
     {
         NONE,
-        EXIT,
+        TICKING_MODULE_EXPLODED,
         SOLVED,
         TIME,
         STRIKES

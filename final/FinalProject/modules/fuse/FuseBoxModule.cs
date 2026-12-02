@@ -63,7 +63,7 @@ class FuseBoxModule : Module
         }
     }
 
-    public override ModuleActionResult HandleInput(ConsoleKey key)
+    public override Module.ActionResult HandleInput(ConsoleKey key)
     {
         if (key == ConsoleKey.Enter)
         {
@@ -74,7 +74,7 @@ class FuseBoxModule : Module
                 this._bits = this._initialBits;
             }
 
-            return isSolved ? ModuleActionResult.SOLVED : ModuleActionResult.STRIKE;
+            return isSolved ? Module.ActionResult.SOLVED : Module.ActionResult.STRIKE;
         }
 
         switch (key)
@@ -100,7 +100,7 @@ class FuseBoxModule : Module
                 break;
         }
 
-        return ModuleActionResult.SOLVING;
+        return Module.ActionResult.SOLVING;
     }
 
     public override bool IsSolved()
