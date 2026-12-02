@@ -112,11 +112,6 @@ class BombState
 
     private void RefreshGameOverReason()
     {
-        if (Program.DEBUG)
-        {
-            return;
-        }
-
         if (this.AreAllModulesSolved())
         {
             this._gameOverReason = Reason.SOLVED;

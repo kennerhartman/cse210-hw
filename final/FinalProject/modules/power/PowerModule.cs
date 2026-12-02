@@ -9,7 +9,7 @@ class PowerModule : TickingModule
     public override void DisplayModule()
     {
         int barWidth = 20;
-        int filled = (int)Math.Round((double)this._ticks / PowerModule._maxTicks * barWidth);
+        int filled = (int) Math.Round((double) this._ticks / PowerModule._maxTicks * barWidth);
         
         string bar = new string('\u2588', filled).PadRight(barWidth, '\u2591');
 
@@ -31,6 +31,6 @@ class PowerModule : TickingModule
 
     public override string GetName()
     {
-        return "Electricity Module";
+        return "Power Module";
     }
 }

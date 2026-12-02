@@ -42,7 +42,7 @@ class FuseBoxModule : Module
 
     public override void DisplayModule()
     {
-        for (int i = 0; i < 8; ++i)
+        for (int i = 7; i >= 0; --i)
         {
             int bit = this.ReadBit(this._bits, i) ? 1 : 0;
 
@@ -80,16 +80,16 @@ class FuseBoxModule : Module
         switch (key)
         {
             case ConsoleKey.LeftArrow:
-                if (this._selectPosition - 1 >= 0)
+                if (this._selectPosition + 1 < 8)
                 {
-                    this._selectPosition -= 1;
+                    this._selectPosition += 1;
                 }
                 
                 break;
             case ConsoleKey.RightArrow:
-                if (this._selectPosition + 1 < 8)
+                if (this._selectPosition - 1 >= 0)
                 {
-                    this._selectPosition += 1;
+                    this._selectPosition -= 1;
                 }
                 
                 break;

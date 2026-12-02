@@ -46,6 +46,8 @@ class LevelLoader
                 )
             );
         }
+
+        _levels.Sort((a, b) => string.Compare(a.GetName(), b.GetName(), StringComparison.Ordinal));
     }
 
     public static List<Level> GetLevels()

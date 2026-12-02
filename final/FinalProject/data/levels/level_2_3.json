@@ -1,0 +1,11 @@
+{
+    "name": "2.3",
+    "solved": false,
+    "previous_level": "2.2",
+    "time": {
+        "minutes": 2,
+        "seconds": 30
+    },
+    "max_strikes": 2,
+    "modules": 4
+}
