@@ -6,7 +6,11 @@ class LevelSelectMenu : Menu
 
     protected override void DisplayHeader()
     {
-        Console.WriteLine($"Page {this._pageIndex + 1}/{this.GetPageCount()}\n");
+        string prefix = this._pageIndex > 0 ? "[<] " : "";
+        string postfix = this._pageIndex < this.GetPageCount() - 1 ? " [>]" : "";
+
+
+        Console.WriteLine($"{prefix}Page {this._pageIndex + 1}/{this.GetPageCount()}{postfix}\n");
     }
 
     public override List<Entry> BuildEntries()
@@ -77,7 +81,7 @@ class LevelSelectMenu : Menu
 
             case ConsoleKey.RightArrow:
                 if (this._pageIndex + 1 < pageCount)
-                {
+                {                    
                     this._pageIndex += 1;
                     rebuildEntries = true;
                 }
