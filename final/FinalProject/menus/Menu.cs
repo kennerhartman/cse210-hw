@@ -13,7 +13,19 @@ abstract class Menu
     public abstract Menu.Type GetMenuType();
 
     public abstract List<Menu.Entry> BuildEntries();
+
+    protected void RebuildEntryList()
+    {
+        this._entries.Clear();
+        this._entries = this.BuildEntries();
+        this._selectionIndex = 0;
+        this._selectionIndex = this.GetFirstAvailableEntryIndex();
+    }
     
+    protected virtual void DisplayHeader()
+    {
+    }
+
     /// <summary>
     /// 
     /// </summary>
@@ -21,25 +33,27 @@ abstract class Menu
     public virtual Menu.Type DisplayMenu()
     {
         Console.Clear();
+        
+        this.DisplayHeader();
 
-        for (int i = 0; i < this._entries.Count(); i++)
+        for (int i = 0; i < this._entries.Count; i++)
         {
-            if (!this._entries[i].IsSelectable())
+            bool isSelectable = this._entries[i].IsSelectable();
+            bool isSelected = i == this._selectionIndex;
+
+            if (!isSelectable)
             {
                 Console.ForegroundColor = ConsoleColor.DarkGray;
             }
-            else if (i == this._selectionIndex)
+            else if (isSelected)
             {
-                if (this._entries[i].IsSelectable())
-                {
-                    Console.ForegroundColor = ConsoleColor.Blue;
-                }
-
-                Console.Write("> ");
+                Console.ForegroundColor = ConsoleColor.Blue;
             }
 
+            Console.Write(isSelected && isSelectable ? "> " : "  ");
+
             Console.WriteLine(
-                this._entries[i].IsSelectable() ? this._entries[i].GetDisplayText() : $"{this._entries[i].GetDisplayText()} (Locked)"
+                isSelectable ? this._entries[i].GetDisplayText() : $"{this._entries[i].GetDisplayText()} (Locked)"
             );
 
             Console.ResetColor();
@@ -48,67 +62,79 @@ abstract class Menu
         return this.ProcessUserInput();
     }
     
-    protected virtual Menu.Type ProcessUserInput()
+    private Menu.Type ProcessUserInput()
     {
         ConsoleKey key = Console.ReadKey(intercept: true).Key;
+        
+        return this.ProcessUserInput(key);
+    }
 
-        int entryCount = this._entries.Count();
-
+    protected virtual Menu.Type ProcessUserInput(ConsoleKey key)
+    {
         switch (key)
         {
             case ConsoleKey.UpArrow:
-                if (this._selectionIndex - 1 > -1)
+                for (int index = this._selectionIndex - 1; index >= 0; --index)
                 {
-                    int index = this._selectionIndex - 1;
-                    
-                    while (index > -1)
+                    if (this._entries[index].IsSelectable())
                     {
-                        Entry entry = this._entries[index];
+                        this._selectionIndex = index;
 
-                        if (!entry.IsSelectable())
-                        {
-                            --index;
-                        }
-                        else
-                        {
-                            break;
-                        }
+                        break;
                     }
-
-                    this._selectionIndex = index;
                 }
 
                 break;
 
             case ConsoleKey.DownArrow:
-                if (this._selectionIndex + 1 < entryCount)
-                {
-                    int index = this._selectionIndex + 1;
-                    
-                    while (index > -1)
-                    {
-                        Entry entry = this._entries[index];
-
-                        if (!entry.IsSelectable())
-                        {
-                            ++index;
-                        }
-                        else
-                        {
-                            break;
-                        }
-                    }
-
-                    this._selectionIndex = index;
-                }
+                this._selectionIndex = this.GetNextAvailableEntryIndex(1);
 
                 break;
 
             case ConsoleKey.Enter:
-                return this._entries[this._selectionIndex].RunAction();
+                if (this._selectionIndex >= 0 && this._selectionIndex < this._entries.Count() && this._entries[this._selectionIndex].IsSelectable())
+                {
+                    return this._entries[this._selectionIndex].RunAction();
+                }
+
+                break;
         }
-        
+
         return this.GetMenuType();
+    }
+
+    private int GetNextAvailableEntryIndex(int value)
+    {
+        int entryCount = this._entries.Count;
+
+        int i = this._selectionIndex + value;
+        
+        while (i < entryCount)
+        {
+            if (this._entries[i].IsSelectable())
+            {
+                return i;
+            }
+
+            i += value;
+        }
+
+        return this._selectionIndex;
+    }
+
+    private int GetFirstAvailableEntryIndex()
+    {
+        int entryCount = this._entries.Count;
+
+        for (int i = 0; i < entryCount; ++i)
+        {
+            if (this._entries[i].IsSelectable())
+            {
+                return i;
+            }
+        }
+
+        return 0;
     }
 
     public class Entry

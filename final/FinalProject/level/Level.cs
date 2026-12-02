@@ -36,6 +36,18 @@ class Level
         return this._name;
     }
 
+    public int GetNumber()
+    {
+        string stringNumber = this.GetName().Split('-', ' ', '_', '.')[0];
+
+        if (int.TryParse(stringNumber, out int number))
+        {
+            return number;
+        }
+
+        return -1;
+    }
+
     public bool IsSolved()
     {
         return this._solved;

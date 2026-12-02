@@ -2,9 +2,11 @@
 
 class LevelSelectMenu : Menu
 {    
-    public override Menu.Type GetMenuType()
+    private int _pageIndex = 0;
+
+    protected override void DisplayHeader()
     {
-        return Menu.Type.LEVEL_SELECTOR;
+        Console.WriteLine($"Page {this._pageIndex + 1}/{this.GetPageCount()}\n");
     }
 
     public override List<Entry> BuildEntries()
@@ -18,6 +20,11 @@ class LevelSelectMenu : Menu
 
         foreach (Level level in LevelLoader.GetLevels())
         {
+            if (level.GetNumber() - 1 != this._pageIndex)
+            {
+                continue;
+            }
+
             bool isSelectable = false;
 
             Level? previousLevel = level.GetPreviousLevel();
@@ -50,6 +57,64 @@ class LevelSelectMenu : Menu
         );
         
         return entries;
+    }
+
+    protected override Menu.Type ProcessUserInput(ConsoleKey key)
+    {
+        bool rebuildEntries = false;
+        int pageCount = this.GetPageCount();
+
+        switch (key)
+        {
+            case ConsoleKey.LeftArrow:
+                if (this._pageIndex - 1 >= 0)
+                {
+                    this._pageIndex -= 1;
+                    rebuildEntries = true;
+                }
+
+                break;
+
+            case ConsoleKey.RightArrow:
+                if (this._pageIndex + 1 < pageCount)
+                {
+                    this._pageIndex += 1;
+                    rebuildEntries = true;
+                }
+                
+                break;
+        }
+
+        if (rebuildEntries)
+        {
+            this.RebuildEntryList();
+
+            return this.GetMenuType();
+        }
+
+        return base.ProcessUserInput(key);
+    }
+
+    private int GetPageCount()
+    {
+        if (LevelLoader.GetLevels().Count() == 0)
+        {
+            LevelLoader.Load();
+        }
+
+        int maxPages = 0;
+
+        foreach (Level level in LevelLoader.GetLevels())
+        {
+            int levelNumber = level.GetNumber();
+
+            if (levelNumber > maxPages)
+            {
+                maxPages = levelNumber;
+            }
+        }
+
+        return Math.Max(1, maxPages);
     }
 
     private void StartGame(Level level)
@@ -116,5 +181,10 @@ class LevelSelectMenu : Menu
         }
 
         Console.WriteLine("\nPress 'Enter' to continue...");
+    }
+
+    public override Menu.Type GetMenuType()
+    {
+        return Menu.Type.LEVEL_SELECTOR;
     }
 }

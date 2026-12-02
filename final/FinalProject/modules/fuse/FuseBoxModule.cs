@@ -8,6 +8,9 @@ class FuseBoxModule : Module
 
     private int _selectPosition = 0;
 
+    // is need to ensure that the IsSolved doesn't return false after a condition changes from another module
+    private bool _isSolved = false; 
+
     public FuseBoxModule(BombState bombState)
     {
         this._bombState = bombState;
@@ -56,25 +59,22 @@ class FuseBoxModule : Module
             Console.ResetColor();
         }
 
-        if (Program.DEBUG)
-        {
-            Console.Write("\n\n");
-            Console.WriteLine(this._fuseType.ToString());
-        }
+        Console.Write("\n\n");
+        Console.WriteLine(this._fuseType.ToString());
     }
 
     public override Module.ActionResult HandleInput(ConsoleKey key)
     {
         if (key == ConsoleKey.Enter)
         {
-            bool isSolved = this.IsSolved();
+            this._isSolved = this._isSolved || this.IsConditionSatisfied();
 
-            if (!isSolved)
+            if (!this._isSolved)
             {
                 this._bits = this._initialBits;
             }
 
-            return isSolved ? Module.ActionResult.SOLVED : Module.ActionResult.STRIKE;
+            return this._isSolved ? Module.ActionResult.SOLVED : Module.ActionResult.STRIKE;
         }
 
         switch (key)
@@ -105,7 +105,7 @@ class FuseBoxModule : Module
 
     public override bool IsSolved()
     {
-        return this.IsConditionSatisfied();
+        return this._isSolved;
     }
 
     private bool IsConditionSatisfied()
