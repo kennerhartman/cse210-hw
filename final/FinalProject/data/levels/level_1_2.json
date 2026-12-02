@@ -1,0 +1,16 @@
+{
+    "name": "1.2",
+    "solved": false,
+    "previous_level": "1.1",
+    "time": {
+        "minutes": 2
+    },
+    "max_strikes": 3,
+    "modules": {
+        "amount": 2,
+        "types": [
+            "ascii_rune",
+            "fuse_box"
+        ]
+    }
+}

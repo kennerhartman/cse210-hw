@@ -7,9 +7,37 @@ class Bomb
     private bool _needsRedraw = true;
     private Module _lastRenderedModule;
 
-    public Bomb(BombState bombState)
+    public Bomb(Level level)
     {
-        this._bombState = bombState;
+        this._bombState = new BombState(level);
+    }
+
+    public void Tick()
+    {
+        if (this._bombState.IsGameOver())
+        {
+            return;
+        }
+
+        foreach (Module module in this._bombState.GetModules())
+        {
+            if (module is TickingModule tickingModule && !tickingModule.IsSolved())
+            {
+                tickingModule.Tick();
+
+                if (tickingModule.HasExploded())
+                {
+                    this._bombState.ForceGameOver(BombState.Reason.TICKING_MODULE_EXPLODED); 
+
+                    return;
+                }
+
+                if (this._selectedModule == tickingModule || tickingModule.IsSolved())
+                {
+                    this._needsRedraw = true;
+                }
+            }
+        }
     }
 
     public BombState GetState()
@@ -22,6 +50,16 @@ class Bomb
         while (Console.KeyAvailable)
         {
             ConsoleKey key = Console.ReadKey(intercept: true).Key;
+
+            if (Program.DEBUG)
+            {
+                if (key == ConsoleKey.F2)
+                {
+                    this._bombState.ForceGameOver(BombState.Reason.SOLVED);
+
+                    return;
+                }
+            }
 
             if (this._bombState.IsGameOver())
             {
@@ -40,17 +78,17 @@ class Bomb
             }
             else
             {
-                ModuleActionResult result = this._selectedModule.HandleInput(key);
+                Module.ActionResult result = this._selectedModule.HandleInput(key);
                 this._needsRedraw = true;
 
                 switch (result)
                 {
-                    case ModuleActionResult.SOLVED:
+                    case Module.ActionResult.SOLVED:
                         this.LeaveModule();
 
                         break;
 
-                    case ModuleActionResult.STRIKE:
+                    case Module.ActionResult.STRIKE:
                         this._bombState.IncrementStrike();
 
                         break;

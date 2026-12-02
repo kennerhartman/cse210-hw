@@ -1,0 +1,18 @@
+{
+    "name": "3.3",
+    "solved": false,
+    "previous_level": "3.2",
+    "time": {
+        "minutes": 2,
+        "seconds": 30
+    },
+    "max_strikes": 3,
+    "modules": {
+        "amount": 4,
+        "types": [
+            "grid",
+            "power",
+            "power"
+        ]
+    }
+}

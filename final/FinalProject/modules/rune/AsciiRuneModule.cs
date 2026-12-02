@@ -61,7 +61,7 @@ class AsciiRuneModule : Module
         return "Ascii Rune Module";
     }
 
-    public override ModuleActionResult HandleInput(ConsoleKey key)
+    public override Module.ActionResult HandleInput(ConsoleKey key)
     {
         if (key == ConsoleKey.Backspace)
         {
@@ -84,7 +84,7 @@ class AsciiRuneModule : Module
 
         if (slotIndex is null)
         {
-            return ModuleActionResult.SOLVING;
+            return Module.ActionResult.SOLVING;
         }
 
         char value = this._runeToSolve[slotIndex.Value];
@@ -100,15 +100,15 @@ class AsciiRuneModule : Module
                 Array.Fill(this._inputtedRunes, ' ');
                 this._insertPosition = 0;
 
-                return ModuleActionResult.STRIKE;
+                return Module.ActionResult.STRIKE;
             } 
             else
             {
-                return ModuleActionResult.SOLVED;
+                return Module.ActionResult.SOLVED;
             }
         }
 
-        return ModuleActionResult.SOLVING;
+        return Module.ActionResult.SOLVING;
     }
 
     public override bool IsSolved()

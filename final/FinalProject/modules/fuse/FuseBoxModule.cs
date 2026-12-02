@@ -8,6 +8,9 @@ class FuseBoxModule : Module
 
     private int _selectPosition = 0;
 
+    // is need to ensure that the IsSolved doesn't return false after a condition changes from another module
+    private bool _isSolved = false; 
+
     public FuseBoxModule(BombState bombState)
     {
         this._bombState = bombState;
@@ -42,7 +45,7 @@ class FuseBoxModule : Module
 
     public override void DisplayModule()
     {
-        for (int i = 0; i < 8; ++i)
+        for (int i = 7; i >= 0; --i)
         {
             int bit = this.ReadBit(this._bits, i) ? 1 : 0;
 
@@ -56,40 +59,37 @@ class FuseBoxModule : Module
             Console.ResetColor();
         }
 
-        if (Program.DEBUG)
-        {
-            Console.Write("\n\n");
-            Console.WriteLine(this._fuseType.ToString());
-        }
+        Console.Write("\n\n");
+        Console.WriteLine(this._fuseType.ToString());
     }
 
-    public override ModuleActionResult HandleInput(ConsoleKey key)
+    public override Module.ActionResult HandleInput(ConsoleKey key)
     {
         if (key == ConsoleKey.Enter)
         {
-            bool isSolved = this.IsSolved();
+            this._isSolved = this._isSolved || this.IsConditionSatisfied();
 
-            if (!isSolved)
+            if (!this._isSolved)
             {
                 this._bits = this._initialBits;
             }
 
-            return isSolved ? ModuleActionResult.SOLVED : ModuleActionResult.STRIKE;
+            return this._isSolved ? Module.ActionResult.SOLVED : Module.ActionResult.STRIKE;
         }
 
         switch (key)
         {
             case ConsoleKey.LeftArrow:
-                if (this._selectPosition - 1 >= 0)
+                if (this._selectPosition + 1 < 8)
                 {
-                    this._selectPosition -= 1;
+                    this._selectPosition += 1;
                 }
                 
                 break;
             case ConsoleKey.RightArrow:
-                if (this._selectPosition + 1 < 8)
+                if (this._selectPosition - 1 >= 0)
                 {
-                    this._selectPosition += 1;
+                    this._selectPosition -= 1;
                 }
                 
                 break;
@@ -100,12 +100,12 @@ class FuseBoxModule : Module
                 break;
         }
 
-        return ModuleActionResult.SOLVING;
+        return Module.ActionResult.SOLVING;
     }
 
     public override bool IsSolved()
     {
-        return this.IsConditionSatisfied();
+        return this._isSolved;
     }
 
     private bool IsConditionSatisfied()

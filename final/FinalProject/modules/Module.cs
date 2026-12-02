@@ -8,7 +8,23 @@ abstract class Module
 
     public abstract void DisplayModule();
 
-    public abstract ModuleActionResult HandleInput(ConsoleKey key);
+    public abstract Module.ActionResult HandleInput(ConsoleKey key);
 
     public abstract bool IsSolved();
+
+    public enum ActionResult
+    {
+        TICKING,
+        SOLVING,
+        SOLVED,
+        STRIKE
+    }
+
+    public enum Type
+    {
+        GRID,
+        ASCII_RUNE,
+        FUSE_BOX,
+        POWER
+    }
 }   

@@ -51,9 +51,9 @@ class GridModule : Module
         }
     }
 
-    public override ModuleActionResult HandleInput(ConsoleKey key)
+    public override Module.ActionResult HandleInput(ConsoleKey key)
     {
-        ModuleActionResult result = ModuleActionResult.SOLVING;
+        Module.ActionResult result = Module.ActionResult.SOLVING;
 
         switch (key)
         {
@@ -71,7 +71,7 @@ class GridModule : Module
                 break;
         }
 
-        return this.IsSolved() ? ModuleActionResult.SOLVED : result;
+        return this.IsSolved() ? Module.ActionResult.SOLVED : result;
     }
 
     public override bool IsSolved()
@@ -79,7 +79,7 @@ class GridModule : Module
         return this._playerPosition.Equals(this._goalPosition);
     }
 
-    private ModuleActionResult MoveHorizontal(int value)
+    private Module.ActionResult MoveHorizontal(int value)
     {
         int newValue = value += this._playerPosition.GetRow();
 
@@ -89,13 +89,13 @@ class GridModule : Module
         }
         else
         {
-            return ModuleActionResult.STRIKE; // hit invalid position!
+            return Module.ActionResult.STRIKE; // hit invalid position!
         }
 
-        return ModuleActionResult.SOLVING;
+        return Module.ActionResult.SOLVING;
     }
 
-    private ModuleActionResult MoveVertical(int value)
+    private Module.ActionResult MoveVertical(int value)
     {
         int newValue = value += this._playerPosition.GetColumn();
 
@@ -105,10 +105,10 @@ class GridModule : Module
         }
         else
         {
-            return ModuleActionResult.STRIKE; // hit invalid position!
+            return Module.ActionResult.STRIKE; // hit invalid position!
         }
 
-        return ModuleActionResult.SOLVING;
+        return Module.ActionResult.SOLVING;
     }
 
     private bool IsValidPosition(in char[][] grid, in int column, in int row)

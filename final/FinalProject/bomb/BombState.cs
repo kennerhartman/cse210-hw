@@ -1,5 +1,7 @@
 class BombState
 {
+    private readonly Level _level;
+    
     private int _strikes = 0;
     private int _maxStrikes = 3;
     private Reason _gameOverReason = Reason.NONE;
@@ -8,17 +10,47 @@ class BombState
 
     private List<Module> _modules = new List<Module>();
 
-    public BombState()
+    public BombState(Level level)
     {
-        this._endTime = DateTime.Now.AddMinutes(3);
+        this._level = level;
 
-        Random random = new Random();
+        this._endTime = DateTime.Now.AddSeconds(level.GetTimeInSeconds());
+        this._maxStrikes = level.GetMaxStrikes();
 
-        int amountOfModules = random.Next(3, 6);
+        this._modules = this.GenerateModules(level);
+    }
 
-        for (int i = 0; i < amountOfModules; ++i)
+    private List<Module> GenerateModules(Level level)
+    {
+        List<Module> modules = new List<Module>();
+        
+        foreach (Module.Type type in level.GetModuleTypes())
         {
-            int moduleType = random.Next(3);
+            Module module = type switch
+            {
+                Module.Type.GRID => new GridModule(),
+                Module.Type.ASCII_RUNE => new AsciiRuneModule(),
+                Module.Type.FUSE_BOX => new FuseBoxModule(this),
+                Module.Type.POWER => new PowerModule(),
+                _ => throw new ArgumentOutOfRangeException(nameof(type), type, "Unknown module type")
+            };
+
+            modules.Add(module);
+        }
+        
+        int remainingModules = level.GetNumberOfModules() - level.GetModuleTypes().Count;
+
+        for (int i = 0; i < remainingModules; ++i)
+        {
+            int moduleType = Random.Shared.Next(3);
+            
+            int j = 0;
+            while (j < 10)
+            {
+                moduleType = Random.Shared.Next(3);
+                
+                ++j;
+            }
 
             Module module = moduleType switch
             {
@@ -27,8 +59,10 @@ class BombState
                 _ => new FuseBoxModule(this)
             };
 
-            this._modules.Add(module);
+            modules.Add(module);
         }
+
+        return modules;
     }
 
     public List<Module> GetModules()
@@ -78,6 +112,11 @@ class BombState
     {
         foreach (Module module in this._modules)
         {
+            if (module is TickingModule)
+            {
+                continue;
+            }
+            
             if (!module.IsSolved())
             {
                 return false;
@@ -102,6 +141,11 @@ class BombState
         return this.GetGameOverReason() != Reason.NONE;
     }
 
+    public void ForceGameOver(BombState.Reason reason)
+    {
+        this._gameOverReason = reason;
+    }
+
     private void RefreshGameOverReason()
     {
         if (this.AreAllModulesSolved())
@@ -118,13 +162,17 @@ class BombState
         }
         else
         {
-            this._gameOverReason = Reason.NONE;
+            if (!Program.DEBUG)
+            {
+                this._gameOverReason = Reason.NONE;
+            }            
         }
     }
 
     public enum Reason
     {
         NONE,
+        TICKING_MODULE_EXPLODED,
         SOLVED,
         TIME,
         STRIKES

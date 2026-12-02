@@ -4,25 +4,45 @@ class Program
 
     static void Main(string[] args)
     {
-        StartMenu menu = new StartMenu();
+        Console.CursorVisible = false;
 
-        while (true)
+        Menu menu = new StartMenu();
+
+        bool loop = true;
+
+        while (loop)
         {
-            bool shouldExit = menu.DisplayMenu();
+            Menu.Type newType = menu.DisplayMenu();
 
-            if (shouldExit)
-            {                
-                break;
+            if (newType != menu.GetMenuType() || newType == Menu.Type.QUIT)
+            {
+                switch (newType)
+                {
+                    case Menu.Type.START_MENU:
+                        menu = new StartMenu();
+                        break;
+
+                    case Menu.Type.LEVEL_SELECTOR:
+                        menu = new LevelSelectMenu();
+                        break;
+
+                    case Menu.Type.QUIT:
+                        Console.Clear();
+                        
+                        Console.Write("Are you sure you want to quit? (y/n): ");
+                        string answer = Console.ReadLine();
+
+                        if (answer.ToLower() == "y")
+                        {
+                            loop = false;
+                        }
+
+                        break;
+                }   
             }
         }
 
+        Console.CursorVisible = true;
         Console.Clear();
     }
-}
-
-enum ModuleActionResult
-{
-    SOLVING,
-    SOLVED,
-    STRIKE
 }

@@ -18,7 +18,7 @@ class Grid
 
     public GridPosition GetStartPosition()
     {
-        return this._startPosition;
+        return new GridPosition(this._startPosition.GetRow(), this._startPosition.GetColumn());
     }
 
     public GridPosition GetEndPosition()
